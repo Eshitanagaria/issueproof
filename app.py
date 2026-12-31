@@ -6,7 +6,11 @@ from openai import OpenAI
 from tavily import TavilyClient
 
 load_dotenv()
-st.title("IssueProof")
+# st.title("IssueProof")
+st.set_page_config(page_title="IssueProof", page_icon="🔎")
+st.title("🔎 IssueProof")
+st.caption("Evidence-backed triage for open-source issues. "
+           "Nothing is reproduced or posted automatically.")
 url = st.text_input("GitHub issue link")
 st.radio("Issue type", ["Bug report", "Feature request"], key="kind")
 if st.button("Analyze"):
@@ -24,10 +28,15 @@ if st.button("Analyze"):
     issue = response.json()
     body = issue["body"] or "(empty)"
 
+    st.divider()
+
     st.subheader("From the issue")
     st.text(issue["title"])
-    st.code(body, language=None)
+    # st.code(body, language=None)
+    with st.expander("Show issue text"):
+        st.code(body, language=None, wrap_lines=True)
 
+    st.divider()
     st.subheader("Quick checklist")
     checks = {
         "Version number": r"\b(v\d+(\.\d+)*|\d+\.\d+(\.\d+)?)\b",
@@ -42,6 +51,7 @@ if st.button("Analyze"):
             st.write(f"✅ {name}: possibly included")
         else:
             st.write(f"❓ {name}: not detected")
+    st.divider()
 
     st.subheader("Draft reply (edit before sending)")
     is_bug = st.session_state.get("kind", "Bug report") == "Bug report"
@@ -80,7 +90,7 @@ if st.button("Analyze"):
     for r in results:
         if not r["url"].rstrip("/").endswith(f"{owner}/{repo}/issues/{number}"):
             st.markdown(f"- [{r['title']}]({r['url']})")
-
+    st.divider()
     st.subheader("AI analysis")
     key = os.getenv("NEBIUS_API_KEY", "")
     model = os.getenv("NEBIUS_MODEL", "")
