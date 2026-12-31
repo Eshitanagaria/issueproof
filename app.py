@@ -95,7 +95,16 @@ if st.button("Analyze"):
     key = os.getenv("NEBIUS_API_KEY", "")
     model = os.getenv("NEBIUS_MODEL", "")
     if not key or not model or key.startswith("paste") or model.startswith("paste"):
-        st.info("Waiting for Nebius credits.")
+        # st.info("Waiting for Nebius credits.")
+        st.warning("MOCK RESPONSE: Nebius is not connected. This is not AI output.")
+        st.markdown(f"""
+**Missing details (keyword rules):** {', '.join(missing) or 'none detected'}
+
+**Suggested label (placeholder):** needs triage
+
+**With Nebius:** the model would compare the issue with {len(results)} search results,
+pick the relevant links, suggest a label and improve the draft reply.
+""")
         st.stop()
 
     client = OpenAI(base_url="https://api.tokenfactory.nebius.com/v1/", api_key=key)
