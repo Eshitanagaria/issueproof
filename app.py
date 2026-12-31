@@ -55,6 +55,23 @@ if st.button("Analyze"):
         draft = "Thanks for opening this! We'll take a look."
     st.text_area("Reply", draft, height=220)
 
+    st.subheader("Possibly similar issues (not verified)")
+    words = re.findall(r"[A-Za-z_]{4,}", issue["title"])[:3]
+    search = requests.get(
+        "https://api.github.com/search/issues",
+        params={"q": f"repo:{owner}/{repo} is:issue {' '.join(words)}",
+                "per_page": 6},
+        timeout=20)
+    if not search.ok:
+        st.warning(f"GitHub search failed ({search.status_code}). Try again in a minute.")
+    else:
+        found = [i for i in search.json()["items"] if i["number"] != int(number)]
+        if not found:
+            st.write("None found with these keywords.")
+        for i in found[:5]:
+            st.markdown(f"- [#{i['number']}]({i['html_url']}) ({i['state']})")
+            st.text(i["title"])
+
     tavily = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])
     query = f"{owner}/{repo} {issue['title']}"[:380]
     results = tavily.search(query, max_results=5)["results"]
