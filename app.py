@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from tavily import TavilyClient
 
+import pr
+
 load_dotenv()
 st.set_page_config(page_title="IssueProof")
 st.title("IssueProof")
@@ -99,7 +101,7 @@ if data:
 
     st.subheader(f"Issue #{data['number']}")
     st.text(data["title"])
-    overview, related, ai = st.tabs(["Overview", "Related", "AI analysis"])
+    overview, related, ai, fix = st.tabs(["Overview", "Related", "AI analysis", "Draft PR"])
 
     with overview:
         rows = "\n".join(
@@ -134,6 +136,9 @@ if data:
             st.write("No related pages found.")
         for r in data["web"] or []:
             st.markdown(f"- [{r['title']}]({r['url']})")
+
+    with fix:
+        pr.render(data)
 
     with ai:
         if data["ai"]:
