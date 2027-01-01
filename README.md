@@ -31,6 +31,10 @@ Settings in `.env`:
     NEBIUS_MODEL=      # optional
 
 ## Limits
-Checks and searches can be wrong or miss things. No code from issues is run.
-Draft pull requests are not tested and are never merged by the app.
+Nothing is reproduced or verified. No code from issues is run.
 
+## Nebius integration
+A model on Nebius Token Factory takes the issue text and Tavily results, then
+returns stated facts, missing details, related links, a suggested label and a
+draft reply. The code is in app.py. Until credits are available, the app shows
+a clearly labelled mock response.

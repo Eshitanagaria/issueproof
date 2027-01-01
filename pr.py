@@ -96,16 +96,17 @@ def render(issue):
     if st.button("Open draft pull request", disabled=not checked):
         branch = f"issueproof-{issue['number']}-{int(time.time())}"
         try:
-            head = github("GET", f"/repos/{repo}/git/ref/heads/{base}")
-            github("POST", f"/repos/{repo}/git/refs", json={
-                "ref": f"refs/heads/{branch}", "sha": head["object"]["sha"]})
-            github("PUT", f"/repos/{repo}/contents/{path}", json={
-                "message": title, "sha": sha, "branch": branch,
-                "content": base64.b64encode(new.encode()).decode()})
-            pull = github("POST", f"/repos/{repo}/pulls", json={
-                "title": title, "head": branch, "base": base, "draft": True,
-                "body": "Drafted with IssueProof. This change has not been run "
-                        "or tested."})
+            with st.spinner("Opening your draft pull request, please wait"):
+                head = github("GET", f"/repos/{repo}/git/ref/heads/{base}")
+                github("POST", f"/repos/{repo}/git/refs", json={
+                    "ref": f"refs/heads/{branch}", "sha": head["object"]["sha"]})
+                github("PUT", f"/repos/{repo}/contents/{path}", json={
+                    "message": title, "sha": sha, "branch": branch,
+                    "content": base64.b64encode(new.encode()).decode()})
+                pull = github("POST", f"/repos/{repo}/pulls", json={
+                    "title": title, "head": branch, "base": base, "draft": True,
+                    "body": "Drafted with IssueProof. This change has not been run "
+                            "or tested."})
             st.success("Draft pull request opened.")
             st.markdown(f"[View it on GitHub]({pull['html_url']})")
         except Exception as error:
