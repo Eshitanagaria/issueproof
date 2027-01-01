@@ -28,7 +28,7 @@ def analyze(owner, repo, number):
     response = requests.get(f"{api}/repos/{owner}/{repo}/issues/{number}", timeout=20)
     response.raise_for_status()
     issue = response.json()
-    data = {"number": number, "title": issue["title"],
+    data = {"repo": f"{owner}/{repo}", "number": number, "title": issue["title"],
             "body": issue["body"] or "(empty)",
             "similar": None, "web": None, "ai": None, "ai_error": None}
 
